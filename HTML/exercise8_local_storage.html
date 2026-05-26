@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 8 - Saving User Preferences</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 2rem; color: #333; }
+    h1   { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.sub { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      max-width: 600px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2980b9;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #eaf2fb;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #ccc;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: Arial, sans-serif;
+      background: #fafafa;
+      transition: border-color 0.2s;
+    }
+    select:focus { outline: none; border-color: #3498db; }
+
+    /* Status messages */
+    .status-msg {
+      margin-top: 0.75rem;
+      padding: 0.7rem 1rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      min-height: 1rem;
+    }
+    .msg-success { background: #eafaf1; border: 1px solid #27ae60; color: #1e8449; }
+    .msg-info    { background: #eaf2fb; border: 1px solid #3498db; color: #1a5276; }
+    .msg-warning { background: #fef9e7; border: 1px solid #f39c12; color: #7d6608; }
+
+    /* Storage viewer table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+    th, td {
+      padding: 0.5rem 0.8rem;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th { background: #eaf2fb; color: #1a5276; font-weight: bold; }
+    td code {
+      background: #f0f3f7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.83rem;
+    }
+    td.empty { color: #aaa; font-style: italic; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.65rem 1.4rem;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-blue  { background: #3498db; color: white; }
+    .btn-red   { background: #e74c3c; color: white; }
+    .btn-gray  { background: #95a5a6; color: white; }
+
+    .reload-tip {
+      background: #fef9e7;
+      border-left: 4px solid #f39c12;
+      padding: 0.75rem 1rem;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.88rem;
+      color: #7d6608;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💾 Exercise 8 — Saving User Preferences</h1>
+  <p class="sub">
+    Selected event type is saved in <strong>localStorage</strong>.
+    On page reload, the dropdown is automatically pre-selected with the saved value.
+    A "Clear Preferences" button clears both <strong>localStorage</strong> and <strong>sessionStorage</strong>.
+  </p>
+
+  <!-- ══════════════════════════════════
+       Step 1: Select & Save event type
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>🎟️ Select Your Preferred Event Type</h2>
+    <label for="eventPref">Event Type</label>
+
+    <!--
+      onchange: calls savePreference() every time user picks a different event.
+      On page load, JS reads localStorage and pre-selects the saved option.
+    -->
+    <select id="eventPref" onchange="savePreference(this.value)">
+      <option value="">-- Choose an event --</option>
+      <option value="fun_run">Annual Fun Run</option>
+      <option value="farmers_market">Farmers Market</option>
+      <option value="art_park">Art in the Park</option>
+      <option value="summer_concert">Summer Concert</option>
+      <option value="science_fair">Kids Science Fair</option>
+      <option value="heritage_walk">Heritage Walk</option>
+    </select>
+
+    <div id="saveMsg"></div>
+
+    <div class="reload-tip">
+      💡 <strong>Try this:</strong> Select an event above, then
+      <strong>reload the page (F5)</strong> — the dropdown will automatically
+      show your last selection!
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       Step 2: View what is stored
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>🗄️ Current Storage Contents</h2>
+    <p style="font-size:0.88rem; color:#666; margin-bottom:0.5rem;">
+      Everything saved in localStorage and sessionStorage is shown below:
+    </p>
+
+    <table id="storageTable">
+      <thead>
+        <tr>
+          <th>Storage Type</th>
+          <th>Key</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody id="storageBody">
+        <tr><td colspan="3" class="empty">Nothing saved yet.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn btn-blue" onclick="refreshStorageView()">🔄 Refresh View</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       Step 3: Clear Preferences
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>🗑️ Clear Preferences</h2>
+    <p style="font-size:0.9rem; color:#555; margin-bottom:1rem;">
+      Clicking the button below will clear <strong>both</strong>
+      <code>localStorage</code> and <code>sessionStorage</code> completely.
+    </p>
+
+    <!--
+      onclick: calls clearPreferences() which does:
+      localStorage.clear() and sessionStorage.clear()
+    -->
+    <button class="btn btn-red" onclick="clearPreferences()">
+      🗑️ Clear All Preferences
+    </button>
+
+    <div id="clearMsg"></div>
+  </div>
+
+  <script>
+
+    /* ─────────────────────────────────────────────
+       SAVE: Store selected event type in localStorage
+       Also store in sessionStorage for demo
+    ───────────────────────────────────────────── */
+    function savePreference(value) {
+      if (value === '') return;
+
+      // Save to localStorage (persists after browser close)
+      localStorage.setItem('preferredEvent', value);
+      localStorage.setItem('savedAt', new Date().toLocaleString());
+
+      // Also save to sessionStorage (cleared when tab closes)
+      sessionStorage.setItem('sessionEvent', value);
+
+      // Show confirmation
+      var msg = document.getElementById('saveMsg');
+      msg.className   = 'status-msg msg-success';
+      msg.textContent = '✅ Preference saved! "' + getLabelFor(value) + '" stored in localStorage.';
+
+      // Refresh the storage table view
+      refreshStorageView();
+    }
+
+    /* ─────────────────────────────────────────────
+       LOAD: On page load, read localStorage and pre-select the dropdown
+    ───────────────────────────────────────────── */
+    function loadPreference() {
+      var saved = localStorage.getItem('preferredEvent');
+      var msg   = document.getElementById('saveMsg');
+
+      if (saved) {
+        // Pre-select the dropdown with the saved value
+        var sel = document.getElementById('eventPref');
+        sel.value = saved;
+
+        msg.className   = 'status-msg msg-info';
+        msg.textContent =
+          '🔁 Preference restored from localStorage: "' + getLabelFor(saved) + '"';
+      }
+
+      // Always refresh the storage view on load
+      refreshStorageView();
+    }
+
+    /* ─────────────────────────────────────────────
+       CLEAR: Clear both localStorage and sessionStorage
+    ───────────────────────────────────────────── */
+    function clearPreferences() {
+      // Clear ALL keys from both storages
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // Reset dropdown
+      document.getElementById('eventPref').value = '';
+      document.getElementById('saveMsg').textContent = '';
+      document.getElementById('saveMsg').className   = '';
+
+      // Show cleared message
+      var msg = document.getElementById('clearMsg');
+      msg.className   = 'status-msg msg-warning';
+      msg.textContent =
+        '🗑️ Both localStorage and sessionStorage have been cleared successfully.';
+
+      // Refresh table
+      refreshStorageView();
+    }
+
+    /* ─────────────────────────────────────────────
+       HELPER: Refresh the storage viewer table
+    ───────────────────────────────────────────── */
+    function refreshStorageView() {
+      var tbody = document.getElementById('storageBody');
+      var rows  = [];
+
+      // Read all localStorage keys
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        rows.push(
+          '<tr>' +
+          '<td><code>localStorage</code></td>' +
+          '<td>' + key + '</td>' +
+          '<td><code>' + localStorage.getItem(key) + '</code></td>' +
+          '</tr>'
+        );
+      }
+
+      // Read all sessionStorage keys
+      for (var j = 0; j < sessionStorage.length; j++) {
+        var skey = sessionStorage.key(j);
+        rows.push(
+          '<tr>' +
+          '<td><code>sessionStorage</code></td>' +
+          '<td>' + skey + '</td>' +
+          '<td><code>' + sessionStorage.getItem(skey) + '</code></td>' +
+          '</tr>'
+        );
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="3" class="empty">Nothing saved yet — select an event above.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.join('');
+      }
+    }
+
+    /* ─────────────────────────────────────────────
+       HELPER: Get readable label for a stored value
+    ───────────────────────────────────────────── */
+    function getLabelFor(value) {
+      var labels = {
+        'fun_run':        'Annual Fun Run',
+        'farmers_market': 'Farmers Market',
+        'art_park':       'Art in the Park',
+        'summer_concert': 'Summer Concert',
+        'science_fair':   'Kids Science Fair',
+        'heritage_walk':  'Heritage Walk'
+      };
+      return labels[value] || value;
+    }
+
+    /* ─────────────────────────────────────────────
+       Run on page load — restore saved preference
+    ───────────────────────────────────────────── */
+    window.onload = function() {
+      loadPreference();
+    };
+
+  </script>
+
+</body>
+</html>

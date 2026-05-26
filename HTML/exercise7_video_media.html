@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 7 - Video with Media Events</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 2rem; color: #333; }
+    h1   { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.sub { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      max-width: 660px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2980b9;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #eaf2fb;
+    }
+
+    /* Video element styling */
+    video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+
+    /* Status message below video */
+    #videoStatus {
+      margin-top: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: 7px;
+      font-size: 0.93rem;
+      font-weight: bold;
+      background: #eaf2fb;
+      border: 1.5px solid #aed6f1;
+      color: #1a5276;
+      min-height: 2.5rem;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    /* Event log list */
+    .event-log {
+      list-style: none;
+      padding: 0;
+      margin-top: 0.5rem;
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 7px;
+    }
+    .event-log li {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #f0f0f0;
+      color: #555;
+    }
+    .event-log li:last-child { border-bottom: none; }
+    .event-log li.canplay  { color: #27ae60; font-weight: bold; }
+    .event-log li.ended    { color: #8e44ad; font-weight: bold; }
+    .event-log li.error    { color: #e74c3c; font-weight: bold; }
+
+    /* onbeforeunload notice */
+    .warn-box {
+      background: #fef9e7;
+      border: 1.5px solid #f39c12;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-size: 0.9rem;
+      color: #7d6608;
+    }
+    .warn-box strong { display: block; margin-bottom: 0.3rem; color: #d35400; }
+  </style>
+</head>
+<body>
+
+  <h1>🎬 Exercise 7 — Video Invite & Media Events</h1>
+  <p class="sub">Demonstrates: &lt;video&gt; element with oncanplay event and window.onbeforeunload warning.</p>
+
+  <!-- ══════════════════════════════════
+       Video Element with media events
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>📺 Community Event Promo Video</h2>
+
+    <!--
+      <video> element with:
+      - controls : shows play/pause/volume UI
+      - oncanplay : fires when enough data is loaded to start playing
+      - onplay, onpause, onended : other useful media events
+    -->
+    <video
+      id="promoVideo"
+      controls
+      oncanplay="videoCanPlay()"
+      onplay="logVideoEvent('play', '▶️ Video is now playing...')"
+      onpause="logVideoEvent('pause', '⏸️ Video paused.')"
+      onended="logVideoEvent('ended', '✅ Video ended. See you at the event!')"
+      onwaiting="logVideoEvent('waiting', '⏳ Buffering... please wait.')"
+      onerror="logVideoEvent('error', '❌ Error loading video.')"
+    >
+      <!-- Source 1: mp4 format -->
+      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+      <!-- Source 2: ogg fallback -->
+      <source src="https://www.w3schools.com/html/mov_bbb.ogg" type="video/ogg">
+      <!-- Fallback text for unsupported browsers -->
+      Your browser does not support the HTML5 video tag.
+    </video>
+
+    <!-- oncanplay status message shown here -->
+    <div id="videoStatus">⏳ Loading video... please wait.</div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       Media Event Log
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>📋 Media Event Log</h2>
+    <p style="font-size:0.88rem; color:#666; margin-bottom:0.75rem;">
+      All video events are logged below in real time:
+    </p>
+    <ul class="event-log" id="eventLog">
+      <li>Waiting for video events...</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════
+       onbeforeunload Explanation
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>⚠️ onbeforeunload — Leave Page Warning</h2>
+    <div class="warn-box">
+      <strong>window.onbeforeunload is active on this page.</strong>
+      If you try to close the tab or navigate away while the form is in progress,
+      the browser will show a warning:
+      <em>"Changes you made may not be saved."</em><br><br>
+      This is useful to prevent users from accidentally leaving the registration form page.
+    </div>
+    <p style="margin-top:1rem; font-size:0.88rem; color:#666;">
+      Try closing or refreshing this tab to see the warning in action.
+    </p>
+  </div>
+
+  <script>
+
+    /* ─────────────────────────────────────────
+       oncanplay — fires when video is ready to play
+       Display "Video ready to play" message
+    ───────────────────────────────────────── */
+    function videoCanPlay() {
+      var statusEl = document.getElementById('videoStatus');
+      statusEl.textContent    = '✅ Video ready to play — press the Play button!';
+      statusEl.style.background    = '#eafaf1';
+      statusEl.style.borderColor   = '#27ae60';
+      statusEl.style.color         = '#1e8449';
+      logVideoEvent('canplay', '✅ oncanplay fired — Video is ready to play!');
+    }
+
+    /* ─────────────────────────────────────────
+       Helper: Add entry to event log
+    ───────────────────────────────────────── */
+    function logVideoEvent(type, message) {
+      var log = document.getElementById('eventLog');
+
+      // Clear placeholder text on first event
+      if (log.children.length === 1 &&
+          log.children[0].textContent === 'Waiting for video events...') {
+        log.innerHTML = '';
+      }
+
+      var li = document.createElement('li');
+      li.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+
+      // Apply special class for canplay and ended
+      if (type === 'canplay') li.classList.add('canplay');
+      if (type === 'ended')   li.classList.add('ended');
+      if (type === 'error')   li.classList.add('error');
+
+      // Add newest entry at the top
+      log.insertBefore(li, log.firstChild);
+    }
+
+    /* ─────────────────────────────────────────
+       onbeforeunload — warn user if they try to leave
+       Fires when user closes tab / navigates away
+    ───────────────────────────────────────── */
+    window.onbeforeunload = function(e) {
+      // Standard way to trigger the browser's built-in leave warning
+      var msg = 'You have an unfinished registration. Are you sure you want to leave?';
+      e.returnValue = msg; // required for Chrome/Firefox
+      return msg;
+    };
+
+  </script>
+
+</body>
+</html>

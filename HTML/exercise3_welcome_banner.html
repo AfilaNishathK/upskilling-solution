@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 3 - Welcome Banner</title>
+
+  <!-- Internal CSS -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 2rem;
+      color: #333;
+    }
+
+    /* id="welcomeBanner" — blue background applied here */
+    #welcomeBanner {
+      background-color: #1a73e8;   /* blue background */
+      color: white;
+      padding: 1.8rem 2.2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 15px rgba(26,115,232,0.4);
+    }
+
+    #welcomeBanner h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.6rem 0;
+    }
+
+    #welcomeBanner p {
+      font-size: 1.05rem;
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    /* .highlight class — applied to certain elements for visual emphasis */
+    .highlight {
+      background-color: #fff176;
+      color: #333;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    /* Other page styles */
+    .content-block {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    .content-block h2 {
+      color: #2c3e50;
+      margin-top: 0;
+      font-size: 1.2rem;
+    }
+
+    .content-block p {
+      color: #555;
+      line-height: 1.8;
+    }
+
+    code {
+      background: #eef2f7;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Banner: id="welcomeBanner" + blue background via internal CSS -->
+  <div id="welcomeBanner">
+    <h1>Welcome back, Alex! 👋</h1>
+    <p>
+      You are logged in as a
+      <!-- inline style: red color + bold for special offer span -->
+      <span style="color: #ffeb3b; font-weight: bold;">Premium Member</span>.
+      You have
+      <span style="color: #ff6b6b; font-weight: bold; font-size:1.1rem;">3 upcoming events</span>
+      this month.
+      <!-- .highlight class applied for visual emphasis -->
+      <span class="highlight">🎉 Early-bird discount is ACTIVE!</span>
+    </p>
+  </div>
+
+  <!-- Block element: div -->
+  <div class="content-block">
+    <h2>📌 Highlighted Announcements</h2>
+    <p>
+      The <span class="highlight">Annual Fun Run</span> registration closes on April 10th.
+      Don't miss out — spots are limited!
+    </p>
+    <p style="margin-top:0.8rem;">
+      New this year: <span class="highlight">Online check-in</span> is available
+      for all registered participants.
+    </p>
+  </div>
+
+  <!-- Inline elements demo -->
+  <div class="content-block">
+    <h2>🏷️ Block vs Inline Elements</h2>
+    <p>
+      This paragraph uses <strong>block-level</strong> <code>&lt;div&gt;</code> containers
+      for layout, and <strong>inline</strong> <code>&lt;span&gt;</code> elements for
+      <!-- inline style applied directly -->
+      <span style="color: red; font-weight: bold;">special offer text</span>
+      and
+      <span class="highlight">highlighted keywords</span>
+      within the text flow.
+    </p>
+  </div>
+
+  <!-- Difference between id and class -->
+  <div class="content-block">
+    <h2>🆔 id vs class — Key Difference</h2>
+    <p>
+      <strong>id="welcomeBanner"</strong> — Unique, used once per page.
+      Targeted with <code>#welcomeBanner</code> in CSS.<br><br>
+      <strong>class="highlight"</strong> — Reusable, applied to
+      <span class="highlight">multiple elements</span> across the page.
+      Targeted with <code>.highlight</code> in CSS.
+    </p>
+  </div>
+
+</body>
+</html>

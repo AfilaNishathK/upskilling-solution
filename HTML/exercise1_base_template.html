@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Event Portal - Home</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f6f9; color: #333; }
+    nav  { background: #2c3e50; padding: 1rem 2rem; }
+    nav a { color: white; margin-right: 20px; text-decoration: none; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    main { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    footer { background: #2c3e50; color: white; text-align: center; padding: 1rem; margin-top: 3rem; }
+    h1 { color: #2c3e50; }
+    p  { line-height: 1.7; }
+    .info-box {
+      background: white; border-left: 5px solid #3498db;
+      padding: 1.2rem 1.5rem; margin-top: 1.5rem;
+      border-radius: 0 8px 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .info-box h2 { color: #3498db; margin-top: 0; }
+    code { background: #eef2f7; padding: 2px 7px; border-radius: 4px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="exercise1_base_template.html">Home</a>
+    <a href="exercise2_navigation.html">Events</a>
+    <a href="exercise5_registration_form.html">Register</a>
+    <a href="exercise6_event_handling.html">Feedback</a>
+    <a href="help.html" target="_blank">Help</a>
+  </nav>
+
+  <!-- Main -->
+  <main>
+    <h1>Welcome to the Local Community Event Portal</h1>
+    <p>
+      This page is the base HTML5 template that every page on the portal uses.
+      It demonstrates the correct use of <code>&lt;!DOCTYPE html&gt;</code>,
+      <code>&lt;html lang="en"&gt;</code>, and <code>&lt;meta charset="UTF-8"&gt;</code>.
+    </p>
+
+    <div class="info-box">
+      <h2>Exercise 1 — What's Implemented</h2>
+      <ul>
+        <li><code>&lt;!DOCTYPE html&gt;</code> — Declares this as an HTML5 document</li>
+        <li><code>&lt;html lang="en"&gt;</code> — Sets language for accessibility and SEO</li>
+        <li><code>&lt;meta charset="UTF-8"&gt;</code> — Supports all characters including Tamil, emoji etc.</li>
+        <li>HTML comments label each section: Navigation, Main, Footer</li>
+        <li>Semantic tags used: <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code></li>
+      </ul>
+    </div>
+
+    <div class="info-box" style="border-color:#27ae60; margin-top:1rem;">
+      <h2 style="color:#27ae60;">How to Inspect in Chrome DevTools</h2>
+      <ol>
+        <li>Open this file in Chrome</li>
+        <li>Press <strong>F12</strong> or right-click → <em>Inspect</em></li>
+        <li>Click the <strong>Elements</strong> tab</li>
+        <li>Expand the tree: <code>&lt;html&gt;</code> → <code>&lt;head&gt;</code> → <code>&lt;body&gt;</code> → <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;footer&gt;</code></li>
+      </ol>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Local Community Event Portal. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

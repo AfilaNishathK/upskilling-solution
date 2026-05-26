@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 9 - Geolocation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 2rem; color: #333; }
+    h1   { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.sub { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      max-width: 620px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2980b9;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #eaf2fb;
+    }
+
+    /* Find button */
+    .btn-find {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-find:hover    { background: #219a52; }
+    .btn-find:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* Result box */
+    #resultBox {
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      min-height: 3rem;
+      line-height: 1.9;
+      border: 1.5px solid #ddd;
+      background: #fafafa;
+      color: #555;
+    }
+    #resultBox.loading { background: #fef9e7; border-color: #f39c12; color: #7d6608; }
+    #resultBox.success { background: #eafaf1; border-color: #27ae60; color: #1e8449; }
+    #resultBox.error   { background: #fef0f0; border-color: #e74c3c; color: #922b21; }
+
+    /* Nearby events list (shown after success) */
+    #nearbyEvents { display: none; margin-top: 1rem; }
+    #nearbyEvents h3 { font-size: 0.95rem; color: #2c3e50; margin-bottom: 0.5rem; }
+    .event-item {
+      padding: 0.5rem 0.9rem;
+      border-left: 4px solid #27ae60;
+      background: #eafaf1;
+      border-radius: 0 7px 7px 0;
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+      color: #333;
+    }
+
+    /* Options explanation table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 0.5rem 0.8rem;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th { background: #eaf2fb; color: #1a5276; }
+    code {
+      background: #f0f3f7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.83rem;
+    }
+
+    /* Error codes table */
+    .error-table td:first-child { font-weight: bold; color: #e74c3c; text-align: center; }
+
+    pre {
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+    pre .comment { color: #95a5a6; }
+  </style>
+</head>
+<body>
+
+  <h1>📍 Exercise 9 — Geolocation for Event Mapping</h1>
+  <p class="sub">
+    Uses <code>navigator.geolocation.getCurrentPosition()</code> with
+    high accuracy options, error handling, and timeout.
+  </p>
+
+  <!-- ══════════════════════════════════
+       Find Nearby Events Button
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>🔍 Find Nearby Events</h2>
+    <p style="font-size:0.9rem; color:#555; margin-bottom:1rem;">
+      Click the button below. Your browser will ask for location permission.
+      Allow it to see your coordinates and nearby events.
+    </p>
+
+    <!--
+      onclick: calls findNearbyEvents()
+      which uses navigator.geolocation.getCurrentPosition()
+    -->
+    <button class="btn-find" id="geoBtn" onclick="findNearbyEvents()">
+      📍 Find Nearby Events
+    </button>
+
+    <!-- Coordinates and status displayed here -->
+    <div id="resultBox">
+      Click the button above to detect your location.
+    </div>
+
+    <!-- Simulated nearby events shown after success -->
+    <div id="nearbyEvents">
+      <h3>🗺️ Events Near Your Location:</h3>
+      <div class="event-item">🏃 <strong>Annual Fun Run</strong> — City Park (1.2 km away)</div>
+      <div class="event-item">🛒 <strong>Farmers Market</strong> — Town Square (2.5 km away)</div>
+      <div class="event-item">🚶 <strong>Heritage Walk</strong> — Old Fort (3.8 km away)</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       Options Used
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>⚙️ getCurrentPosition Options Used</h2>
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Value Used</th><th>What It Does</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>enableHighAccuracy</code></td>
+          <td><code>true</code></td>
+          <td>Uses GPS for the most accurate location (instead of wifi/IP)</td>
+        </tr>
+        <tr>
+          <td><code>timeout</code></td>
+          <td><code>10000</code> ms</td>
+          <td>If location not found within 10 seconds, trigger error callback</td>
+        </tr>
+        <tr>
+          <td><code>maximumAge</code></td>
+          <td><code>0</code></td>
+          <td>Always get a fresh location — never use a cached/old position</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <pre>
+<span class="comment">// Options object passed to getCurrentPosition()</span>
+var options = {
+  enableHighAccuracy: true,   <span class="comment">// use GPS</span>
+  timeout: 10000,             <span class="comment">// 10 second limit</span>
+  maximumAge: 0               <span class="comment">// no cached position</span>
+};
+
+navigator.geolocation.getCurrentPosition(
+  successCallback,  <span class="comment">// called on success</span>
+  errorCallback,    <span class="comment">// called on failure</span>
+  options           <span class="comment">// high accuracy options</span>
+);</pre>
+  </div>
+
+  <!-- ══════════════════════════════════
+       Error Handling
+  ══════════════════════════════════ -->
+  <div class="card">
+    <h2>🚨 Error Handling — All 3 Error Codes</h2>
+    <table class="error-table">
+      <thead>
+        <tr><th>Code</th><th>Constant Name</th><th>Reason</th><th>Message Shown</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>PERMISSION_DENIED</td>
+          <td>User blocked the permission popup</td>
+          <td>Ask user to allow location in browser settings</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>POSITION_UNAVAILABLE</td>
+          <td>GPS/network unavailable</td>
+          <td>Ask user to check GPS / internet</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>TIMEOUT</td>
+          <td>Took longer than 10 seconds</td>
+          <td>Ask user to try again</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+
+    function findNearbyEvents() {
+      var btn       = document.getElementById('geoBtn');
+      var resultBox = document.getElementById('resultBox');
+      var nearby    = document.getElementById('nearbyEvents');
+
+      // Step 1: Check if Geolocation is supported
+      if (!navigator.geolocation) {
+        resultBox.className   = 'error';
+        resultBox.textContent =
+          '❌ Geolocation is not supported by your browser. Please try Chrome or Firefox.';
+        return;
+      }
+
+      // Step 2: Show loading state
+      btn.disabled          = true;
+      btn.textContent       = '⏳ Detecting location...';
+      resultBox.className   = 'loading';
+      resultBox.textContent = '⏳ Requesting your location... please allow access when the browser asks.';
+      nearby.style.display  = 'none';
+
+      /* ─────────────────────────────────────
+         High accuracy options
+      ───────────────────────────────────── */
+      var options = {
+        enableHighAccuracy: true,   // use GPS
+        timeout:            10000,  // fail after 10 seconds
+        maximumAge:         0       // never use cached position
+      };
+
+      /* ─────────────────────────────────────
+         Call getCurrentPosition with:
+         - success callback
+         - error callback
+         - options
+      ───────────────────────────────────── */
+      navigator.geolocation.getCurrentPosition(
+
+        /* SUCCESS callback */
+        function(position) {
+          var lat      = position.coords.latitude;
+          var lon      = position.coords.longitude;
+          var accuracy = position.coords.accuracy;
+
+          resultBox.className = 'success';
+          resultBox.innerHTML =
+            '📍 <strong>Location Found!</strong><br>' +
+            '🌐 Latitude &nbsp;: <code>' + lat.toFixed(6) + '</code><br>' +
+            '🌐 Longitude: <code>' + lon.toFixed(6) + '</code><br>' +
+            '🎯 Accuracy : <code>±' + Math.round(accuracy) + ' metres</code><br>' +
+            '<small style="color:#555;">Detected at: ' + new Date().toLocaleTimeString() + '</small>';
+
+          // Show simulated nearby events
+          nearby.style.display = 'block';
+
+          btn.disabled  = false;
+          btn.textContent = '📍 Find Nearby Events';
+        },
+
+        /* ERROR callback — handles all 3 error codes */
+        function(error) {
+          var errorMessages = {
+            1: '🚫 Permission Denied (Code 1): You blocked location access. ' +
+               'Please go to browser Settings → Site Permissions → Allow Location for this page.',
+            2: '📡 Position Unavailable (Code 2): Your GPS or network could not determine your location. ' +
+               'Please make sure GPS is enabled and try again.',
+            3: '⏱️ Timeout (Code 3): Location request took more than 10 seconds. ' +
+               'Please check your internet connection and try again.'
+          };
+
+          resultBox.className   = 'error';
+          resultBox.textContent =
+            errorMessages[error.code] ||
+            '❓ Unknown error (Code ' + error.code + '): ' + error.message;
+
+          btn.disabled    = false;
+          btn.textContent = '📍 Find Nearby Events';
+        },
+
+        options // pass the high-accuracy options
+      );
+    }
+
+  </script>
+
+</body>
+</html>

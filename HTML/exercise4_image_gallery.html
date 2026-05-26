@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 4 - Image Gallery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 2rem;
+      color: #333;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.intro { color: #666; margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+    /* Table styling */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    td {
+      padding: 1rem;
+      text-align: center;
+      vertical-align: top;
+      border: 1px solid #e0e0e0;
+    }
+
+    /* .img-border class — adds border styling to images */
+    .img-border {
+      width: 260px;
+      height: 170px;
+      object-fit: cover;
+      border: 3px solid #3498db;      /* border via class */
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      transition: transform 0.25s, border-color 0.25s;
+      cursor: pointer;
+    }
+
+    .img-border:hover {
+      transform: scale(1.05);
+      border-color: #e74c3c;
+    }
+
+    /* Caption under each image */
+    .img-caption {
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: #555;
+      font-style: italic;
+    }
+
+    .img-caption strong {
+      display: block;
+      color: #2c3e50;
+      font-style: normal;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    /* Table caption (overall gallery caption) */
+    caption {
+      caption-side: bottom;
+      padding: 0.7rem;
+      font-style: italic;
+      color: #888;
+      font-size: 0.88rem;
+      background: #fafafa;
+      border-top: 1px solid #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📸 Community Events Gallery</h1>
+  <p class="intro">Double-click any image to enlarge it. Hover over images to see the border highlight.</p>
+
+  <!-- Table with 2 rows and 3 columns of images -->
+  <table>
+
+    <!-- Table Caption -->
+    <caption>Community Event Highlights — City Council, 2025</caption>
+
+    <tbody>
+
+      <!-- Row 1 -->
+      <tr>
+        <td>
+          <!-- img with alt, title, class for border -->
+          <img
+            src="https://picsum.photos/seed/funrun/320/200"
+            alt="Participants running in the Annual Fun Run event"
+            title="Annual Fun Run — April 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <!-- Caption describing the event -->
+          <div class="img-caption">
+            <strong>Annual Fun Run</strong>
+            April 20, 2025 — City Park<br>
+            500+ participants joined this year's run!
+          </div>
+        </td>
+
+        <td>
+          <img
+            src="https://picsum.photos/seed/farmers/320/200"
+            alt="Stalls at the weekly Farmers Market with fresh produce"
+            title="Farmers Market — May 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <div class="img-caption">
+            <strong>Farmers Market</strong>
+            May 10, 2025 — Town Square<br>
+            Fresh local produce and handmade crafts.
+          </div>
+        </td>
+
+        <td>
+          <img
+            src="https://picsum.photos/seed/artpark/320/200"
+            alt="Artists displaying paintings at Art in the Park event"
+            title="Art in the Park — May 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <div class="img-caption">
+            <strong>Art in the Park</strong>
+            May 25, 2025 — Green Meadows<br>
+            Local artists showcased 200+ artworks.
+          </div>
+        </td>
+      </tr>
+
+      <!-- Row 2 -->
+      <tr>
+        <td>
+          <img
+            src="https://picsum.photos/seed/concert/320/200"
+            alt="Crowd enjoying live music at the Summer Concert"
+            title="Summer Concert — June 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <div class="img-caption">
+            <strong>Summer Concert</strong>
+            June 15, 2025 — Amphitheater<br>
+            Three bands performed live for 1000+ residents.
+          </div>
+        </td>
+
+        <td>
+          <img
+            src="https://picsum.photos/seed/sciencefair/320/200"
+            alt="Children presenting science projects at the Kids Science Fair"
+            title="Kids Science Fair — July 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <div class="img-caption">
+            <strong>Kids Science Fair</strong>
+            July 4, 2025 — Community Hall<br>
+            Over 80 student projects on display.
+          </div>
+        </td>
+
+        <td>
+          <img
+            src="https://picsum.photos/seed/heritagewalk/320/200"
+            alt="Tour guide leading residents on the Heritage Walk near Old Fort"
+            title="Heritage Walk — August 2025"
+            class="img-border"
+            ondblclick="enlargeImg(this)"
+          />
+          <div class="img-caption">
+            <strong>Heritage Walk</strong>
+            August 10, 2025 — Old Fort<br>
+            A guided tour through 300 years of city history.
+          </div>
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <script>
+    // ondblclick handler to enlarge/restore image
+    function enlargeImg(img) {
+      if (img.style.transform === 'scale(1.8)') {
+        img.style.transform = '';
+        img.style.position  = '';
+        img.style.zIndex    = '';
+        img.style.borderColor = '#3498db';
+      } else {
+        img.style.transform  = 'scale(1.8)';
+        img.style.position   = 'relative';
+        img.style.zIndex     = '10';
+        img.style.borderColor = '#e74c3c';
+      }
+    }
+  </script>
+
+</body>
+</html>

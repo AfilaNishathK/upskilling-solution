@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 10 - Chrome DevTools Debugging</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 2rem; color: #333; }
+    h1   { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.sub { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      max-width: 700px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2980b9;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #eaf2fb;
+    }
+    .card p { font-size: 0.9rem; color: #555; line-height: 1.7; margin-bottom: 0.75rem; }
+
+    /* ── Inspect Element demo: intentional layout bug ── */
+    #buggyElement {
+      background: #f0f0f0;
+      color: #f0f0f0;          /* BUG: same color as background — text invisible */
+      padding: 1rem 1.2rem;
+      border-radius: 7px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+      border: 2px dashed #e74c3c;
+    }
+
+    .fixed-element {
+      background: #eafaf1;
+      color: #1e8449;
+      padding: 1rem 1.2rem;
+      border-radius: 7px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+      border: 2px solid #27ae60;
+      display: none;            /* shown after fix */
+    }
+
+    /* ── Console demo ── */
+    .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn {
+      padding: 0.55rem 1.1rem;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.82; }
+    .btn-blue   { background: #3498db; color: white; }
+    .btn-orange { background: #e67e22; color: white; }
+    .btn-red    { background: #e74c3c; color: white; }
+    .btn-green  { background: #27ae60; color: white; }
+    .btn-purple { background: #8e44ad; color: white; }
+
+    /* Mini console viewer on page */
+    #consoleViewer {
+      background: #1e2d40;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      min-height: 100px;
+      max-height: 200px;
+      overflow-y: auto;
+      color: #afd7ff;
+    }
+    #consoleViewer .c-log   { color: #afd7ff; }
+    #consoleViewer .c-warn  { color: #f0ad4e; }
+    #consoleViewer .c-error { color: #e74c3c; }
+    #consoleViewer .c-info  { color: #5cb85c; }
+    #consoleViewer .c-table { color: #d4a9ff; }
+
+    /* ── Breakpoints demo ── */
+    pre {
+      background: #1e2d40;
+      color: #ecf0f1;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    pre .line-num { color: #566573; user-select: none; margin-right: 0.5rem; }
+    pre .bp-line  { background: rgba(231,76,60,0.18); display: block; }
+    pre .comment  { color: #7f8c8d; }
+    pre .keyword  { color: #e74c3c; }
+    pre .string   { color: #f0ad4e; }
+    pre .number   { color: #1abc9c; }
+
+    .bp-result {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      background: #eafaf1;
+      border: 1px solid #27ae60;
+      color: #1e8449;
+      display: none;
+    }
+
+    /* Step instructions */
+    .step-box {
+      background: #fef9e7;
+      border-left: 4px solid #f39c12;
+      padding: 0.8rem 1rem;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.88rem;
+      color: #7d6608;
+      margin-top: 0.75rem;
+      line-height: 1.7;
+    }
+    .step-box ol { padding-left: 1.2rem; margin-top: 0.3rem; }
+
+    code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: 0.83rem; }
+  </style>
+</head>
+<body>
+
+  <h1>🛠️ Exercise 10 — Debugging with Chrome DevTools</h1>
+  <p class="sub">
+    Open DevTools with <strong>F12</strong>.
+    This page covers: Inspect Element (live style editing), Console tab (log types), and JS Breakpoints.
+  </p>
+
+  <!-- ════════════════════════════════════════════
+       PART 1: Inspect Element — Fix a Layout Bug
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>🔍 Part 1 — Inspect Element (Live Style Editing)</h2>
+
+    <p>
+      The box below has a <strong>bug</strong>: the text color is the same as the background
+      (<code>color: #f0f0f0</code> on a <code>background: #f0f0f0</code>) — so the text is <em>invisible</em>!
+    </p>
+
+    <!-- Buggy element: text is invisible due to same color as background -->
+    <div id="buggyElement">
+      🐛 I am a buggy element — can you see me? (Text is invisible due to a CSS bug!)
+    </div>
+
+    <!-- Fixed version (shown after fix button clicked) -->
+    <div class="fixed-element" id="fixedElement">
+      ✅ Bug Fixed! Now text color (#1e8449) is readable on this background.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="fixBug()">✅ Fix the Bug (via JS)</button>
+      <button class="btn btn-red"   onclick="resetBug()">🔄 Restore Bug</button>
+    </div>
+
+    <div class="step-box">
+      <strong>Try it yourself using DevTools Inspect:</strong>
+      <ol>
+        <li>Right-click the box above → click <em>Inspect</em></li>
+        <li>In the <strong>Elements</strong> panel, find <code>#buggyElement</code></li>
+        <li>In the <strong>Styles</strong> panel on the right, find <code>color: #f0f0f0</code></li>
+        <li>Click the value and change it to <code>#333</code> — watch text appear live!</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PART 2: Console Tab — Different log types
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>📋 Part 2 — Console Tab (View Logs from &lt;script&gt;)</h2>
+    <p>
+      Click each button to fire a different <code>console</code> method.
+      Open DevTools → <strong>Console</strong> tab to see the real output.
+      A mini preview is also shown below.
+    </p>
+
+    <div class="btn-row">
+      <button class="btn btn-blue"   onclick="doConsoleLog()">console.log</button>
+      <button class="btn btn-orange" onclick="doConsoleWarn()">console.warn</button>
+      <button class="btn btn-red"    onclick="doConsoleError()">console.error</button>
+      <button class="btn btn-green"  onclick="doConsoleInfo()">console.info</button>
+      <button class="btn btn-purple" onclick="doConsoleTable()">console.table</button>
+    </div>
+
+    <!-- Mini console viewer (on-page preview) -->
+    <div id="consoleViewer">// Click buttons above — output appears here and in DevTools Console (F12)</div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PART 3: Breakpoints — Step Through JS Code
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>🔴 Part 3 — Breakpoints in Sources Tab</h2>
+    <p>
+      Click the button to run <code>calculateFee()</code>.
+      Set breakpoints on the highlighted lines (shown in red) in DevTools →
+      <strong>Sources</strong> tab, then click the button to pause and watch variable values.
+    </p>
+
+    <button class="btn btn-blue" onclick="calculateFee()">▶ Run calculateFee()</button>
+
+    <div class="bp-result" id="bpResult"></div>
+
+    <!-- Code with breakpoint lines highlighted -->
+    <pre>
+<span class="comment">// Open DevTools → Sources → find this file → click line numbers below</span>
+
+<span class="keyword">function</span> calculateFee() {
+<span class="bp-line">  <span class="line-num">1</span><span class="keyword">var</span> userName   = <span class="string">"Alex"</span>;            <span class="comment"> ← SET BREAKPOINT HERE</span></span>
+<span class="bp-line">  <span class="line-num">2</span><span class="keyword">var</span> eventName  = <span class="string">"Summer Concert"</span>;   <span class="comment"> ← WATCH this variable</span></span>
+<span class="bp-line">  <span class="line-num">3</span><span class="keyword">var</span> ticketPrice = <span class="number">350</span>;               <span class="comment"> ← Step over to see value</span></span>
+<span class="bp-line">  <span class="line-num">4</span><span class="keyword">var</span> quantity   = <span class="number">2</span>;</span>
+<span class="bp-line">  <span class="line-num">5</span><span class="keyword">var</span> totalFee   = ticketPrice * quantity; <span class="comment">← Step to see total = 700</span></span>
+
+  <span class="line-num">6</span>console.log(<span class="string">"User:"</span>, userName);
+  <span class="line-num">7</span>console.log(<span class="string">"Event:"</span>, eventName);
+  <span class="line-num">8</span>console.log(<span class="string">"Total Fee: ₹"</span> + totalFee);
+}</pre>
+
+    <div class="step-box">
+      <strong>How to use Breakpoints in DevTools:</strong>
+      <ol>
+        <li>Press <strong>F12</strong> → click <strong>Sources</strong> tab</li>
+        <li>In the left panel, find and open <strong>exercise10_devtools_debugging.html</strong></li>
+        <li>Click on the <strong>line number</strong> next to <code>var userName</code> — a red dot appears</li>
+        <li>Click the <strong>"▶ Run calculateFee()"</strong> button above</li>
+        <li>The page pauses at your breakpoint — hover over variable names to see their values</li>
+        <li>Press <strong>F10</strong> (Step Over) to go line by line</li>
+        <li>Press <strong>F8</strong> (Resume) to continue execution</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PART 4: DevTools Tabs Reference
+  ════════════════════════════════════════════ -->
+  <div class="card">
+    <h2>📌 Part 4 — DevTools Tabs Quick Reference</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+      <thead>
+        <tr style="background:#eaf2fb;">
+          <th style="padding:0.5rem 0.8rem; border:1px solid #ddd; color:#1a5276;">Tab</th>
+          <th style="padding:0.5rem 0.8rem; border:1px solid #ddd; color:#1a5276;">Shortcut</th>
+          <th style="padding:0.5rem 0.8rem; border:1px solid #ddd; color:#1a5276;">What you can do</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><strong>Elements</strong></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><code>Ctrl+Shift+C</code></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;">Inspect HTML structure, edit CSS live</td>
+        </tr>
+        <tr style="background:#fafafa;">
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><strong>Console</strong></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><code>Ctrl+Shift+J</code></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;">See log/warn/error output from your &lt;script&gt; tags</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><strong>Sources</strong></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><code>Ctrl+Shift+I</code></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;">Set breakpoints, step through JS line by line</td>
+        </tr>
+        <tr style="background:#fafafa;">
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><strong>Network</strong></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><code>F12</code></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;">View all HTTP requests, status codes, load times</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><strong>Application</strong></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;"><code>F12</code></td>
+          <td style="padding:0.5rem 0.8rem; border:1px solid #ddd;">View localStorage, sessionStorage, cookies</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════
+       PART 1: Fix / Reset bug
+    ══════════════════════════════ */
+    function fixBug() {
+      var el = document.getElementById('buggyElement');
+      el.style.color      = '#1e8449';
+      el.style.background = '#eafaf1';
+      el.style.border     = '2px solid #27ae60';
+
+      document.getElementById('fixedElement').style.display = 'block';
+      addToViewer('info', '✅ Bug fixed — color changed from #f0f0f0 to #1e8449');
+      console.info('%c[Ex.10] Bug fixed via JS — color is now visible.', 'color:green;font-weight:bold;');
+    }
+
+    function resetBug() {
+      var el = document.getElementById('buggyElement');
+      el.style.color      = '#f0f0f0';
+      el.style.background = '#f0f0f0';
+      el.style.border     = '2px dashed #e74c3c';
+
+      document.getElementById('fixedElement').style.display = 'none';
+      addToViewer('warn', '🔄 Bug restored for practice.');
+      console.warn('[Ex.10] Bug reset — text is invisible again.');
+    }
+
+    /* ══════════════════════════════
+       PART 2: Console log types
+    ══════════════════════════════ */
+    function doConsoleLog() {
+      var msg = 'console.log — Page loaded. Event count: 6 | Users registered: 42';
+      console.log('[Ex.10]', msg);
+      addToViewer('log', '📋 ' + msg);
+    }
+
+    function doConsoleWarn() {
+      var msg = 'console.warn — Registration deadline is in 2 days!';
+      console.warn('[Ex.10]', msg);
+      addToViewer('warn', '⚠️ ' + msg);
+    }
+
+    function doConsoleError() {
+      var msg = 'console.error — Failed to load event data from server (simulated).';
+      console.error('[Ex.10]', msg);
+      addToViewer('error', '❌ ' + msg);
+    }
+
+    function doConsoleInfo() {
+      var msg = 'console.info — User location: Puducherry. Nearest event: Fun Run (1.2km).';
+      console.info('[Ex.10]', msg);
+      addToViewer('info', 'ℹ️ ' + msg);
+    }
+
+    function doConsoleTable() {
+      var events = [
+        { name: 'Fun Run',        date: 'Apr 20', fee: '₹150', slots: 500 },
+        { name: 'Farmers Market', date: 'May 10', fee: 'Free',  slots: 300 },
+        { name: 'Concert',        date: 'Jun 15', fee: '₹350', slots: 1000 }
+      ];
+      console.table(events);
+      addToViewer('table', '📊 console.table() fired → check DevTools Console to see the formatted table!');
+    }
+
+    /* ══════════════════════════════
+       PART 3: calculateFee — set breakpoints on lines inside this function
+    ══════════════════════════════ */
+    function calculateFee() {
+      var userName    = "Alex";             // ← SET BREAKPOINT HERE (line 1)
+      var eventName   = "Summer Concert";   // ← WATCH this variable  (line 2)
+      var ticketPrice = 350;                // ← Step to see price     (line 3)
+      var quantity    = 2;                  //                          (line 4)
+      var totalFee    = ticketPrice * quantity; // ← totalFee = 700     (line 5)
+
+      console.log('%c[Ex.10] calculateFee() called', 'color:#3498db; font-weight:bold');
+      console.log('User:', userName);
+      console.log('Event:', eventName);
+      console.log('Ticket Price: ₹' + ticketPrice);
+      console.log('Quantity:', quantity);
+      console.log('Total Fee: ₹' + totalFee);
+
+      addToViewer('info', '🐞 calculateFee() ran → userName="' + userName +
+        '", event="' + eventName + '", total=₹' + totalFee);
+
+      var result = document.getElementById('bpResult');
+      result.style.display = 'block';
+      result.innerHTML =
+        '✅ Function ran: <strong>' + userName + '</strong> registered for <strong>' + eventName +
+        '</strong> × ' + quantity + ' tickets = <strong>₹' + totalFee + '</strong>' +
+        '<br><small>Check DevTools Console (F12) for the full log output.</small>';
+    }
+
+    /* ══════════════════════════════
+       Helper: Add line to mini console viewer
+    ══════════════════════════════ */
+    function addToViewer(type, text) {
+      var viewer = document.getElementById('consoleViewer');
+
+      // Clear placeholder on first real entry
+      if (viewer.textContent.startsWith('//')) {
+        viewer.innerHTML = '';
+      }
+
+      var line = document.createElement('div');
+      line.className   = 'c-' + type;
+      line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text;
+      viewer.appendChild(line);
+      viewer.scrollTop = viewer.scrollHeight; // scroll to latest
+    }
+
+    /* ══════════════════════════════
+       Page load: log debug info to console
+    ══════════════════════════════ */
+    console.group('%c[Ex.10] Page Loaded — Debug Info', 'color:#2980b9; font-weight:bold; font-size:13px;');
+    console.log('Time:', new Date().toLocaleTimeString());
+    console.log('localStorage keys:', Object.keys(localStorage).length);
+    console.log('Geolocation supported:', !!navigator.geolocation);
+    console.log('Screen size:', window.innerWidth + 'x' + window.innerHeight);
+    console.groupEnd();
+
+  </script>
+
+</body>
+</html>

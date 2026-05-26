@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 2 - Navigation and Linking</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; }
+
+    /* Sticky nav */
+    nav {
+      background: #2c3e50;
+      padding: 0.9rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+    nav ul { list-style: none; display: flex; gap: 1.5rem; align-items: center; }
+    nav ul li a {
+      color: #ecf0f1;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      transition: background 0.2s;
+    }
+    nav ul li a:hover { background: #3498db; }
+    nav ul li a.external { background: #e67e22; }
+    nav ul li a.external:hover { background: #d35400; }
+
+    /* Sections */
+    section {
+      min-height: 100vh;
+      padding: 5rem 3rem 3rem;
+      border-bottom: 2px solid #dce1e7;
+    }
+    section h2 {
+      font-size: 2.2rem;
+      color: #2c3e50;
+      margin-bottom: 1rem;
+      border-bottom: 3px solid #3498db;
+      display: inline-block;
+      padding-bottom: 0.3rem;
+    }
+    section p { font-size: 1rem; color: #555; line-height: 1.8; max-width: 700px; margin-top: 1rem; }
+    ul.list { padding-left: 1.5rem; margin-top: 1rem; color: #555; line-height: 2; }
+
+    footer { background: #2c3e50; color: white; text-align: center; padding: 1.2rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <!-- Anchor links pointing to section IDs below -->
+      <li><a href="#home">Home</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <!-- External link opens in new tab using target="_blank" -->
+      <li><a href="help.html" target="_blank" class="external">Help ↗</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Section ID matches nav href="#home" -->
+    <section id="home">
+      <h2>🏠 Home</h2>
+      <p>
+        Welcome to the Local Community Event Portal! This page shows how to use
+        <code>&lt;nav&gt;</code> with anchor tags and matching section IDs for
+        smooth in-page navigation.
+      </p>
+      <p>Use the navigation bar above to jump to any section on this page.</p>
+    </section>
+
+    <!-- Section ID matches nav href="#events" -->
+    <section id="events">
+      <h2>📅 Events</h2>
+      <p>Here are the upcoming community events you can register for:</p>
+      <ul class="list">
+        <li>🏃 <strong>Annual Fun Run</strong> — April 20, 2025 | City Park</li>
+        <li>🛒 <strong>Farmers Market</strong> — May 10, 2025 | Town Square</li>
+        <li>🎨 <strong>Art in the Park</strong> — May 25, 2025 | Green Meadows</li>
+        <li>🎵 <strong>Summer Concert</strong> — June 15, 2025 | Amphitheater</li>
+        <li>🔬 <strong>Kids Science Fair</strong> — July 4, 2025 | Community Hall</li>
+        <li>🚶 <strong>Heritage Walk</strong> — August 10, 2025 | Old Fort</li>
+      </ul>
+    </section>
+
+    <!-- Section ID matches nav href="#contact" -->
+    <section id="contact">
+      <h2>📞 Contact</h2>
+      <p>
+        Have questions? Reach us:<br><br>
+        📧 Email: <a href="mailto:events@citygov.in">events@citygov.in</a><br>
+        📞 Phone: 1800-CITY-HELP (toll-free)<br>
+        📍 Address: City Council Office, Main Street, Tamil Nadu
+      </p>
+      <p style="margin-top:1.5rem;">
+        For detailed help, visit the
+        <a href="help.html" target="_blank" style="color:#e67e22; font-weight:bold;">
+          Help Document (opens in new tab) ↗
+        </a>
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Local Community Event Portal</p>
+  </footer>
+
+</body>
+</html>

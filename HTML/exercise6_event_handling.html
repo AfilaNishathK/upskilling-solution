@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 6 - Event Handling</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 2rem; color: #333; }
+    h1   { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.sub { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      max-width: 620px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2980b9;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #eaf2fb;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #ccc;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: Arial, sans-serif;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    /* Validation states for phone */
+    input.valid-phone { border-color: #27ae60; background: #eafaf1; }
+    input.error-phone { border-color: #e74c3c; background: #fef0f0; }
+
+    .status-msg {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+    }
+    .green { color: #27ae60; font-weight: bold; }
+    .red   { color: #e74c3c; font-weight: bold; }
+    .blue  { color: #2980b9; font-weight: bold; }
+    .orange{ color: #e67e22; font-weight: bold; }
+
+    /* Fee display box */
+    #feeBox {
+      margin-top: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: #eaf2fb;
+      border: 1.5px solid #3498db;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      color: #1a5276;
+      min-height: 2.5rem;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.8rem;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #2980b9; }
+
+    /* Event image for dblclick */
+    .event-photo {
+      width: 260px;
+      height: 165px;
+      object-fit: cover;
+      border: 3px solid #3498db;
+      border-radius: 8px;
+      cursor: zoom-in;
+      transition: border-color 0.2s;
+      display: block;
+    }
+    .event-photo.enlarged {
+      transform: scale(1.75);
+      transform-origin: center;
+      position: relative;
+      z-index: 50;
+      border-color: #e74c3c;
+      cursor: zoom-out;
+      margin: 2rem auto;
+    }
+
+    /* Char count */
+    .char-count {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 0.3rem;
+    }
+    .char-count.warning { color: #e67e22; font-weight: bold; }
+    .char-count.limit   { color: #e74c3c; font-weight: bold; }
+
+    textarea { resize: vertical; min-height: 100px; }
+  </style>
+</head>
+<body>
+
+  <h1>🎯 Exercise 6 — Event Handling</h1>
+  <p class="sub">Demonstrates: onblur, onchange, onclick, ondblclick, and keyboard events (onkeyup).</p>
+
+  <!-- ══════════════════════════════════════════
+       1. onblur — Phone Number Validation
+  ══════════════════════════════════════════ -->
+  <div class="card">
+    <h2>1. onblur — Phone Number Validation</h2>
+    <label for="phone">Phone Number</label>
+    <!--
+      onblur fires when the user clicks away (leaves the field).
+      validatePhone() checks if it is exactly 10 digits.
+    -->
+    <input
+      type="tel"
+      id="phone"
+      placeholder="Enter 10-digit mobile number"
+      onblur="validatePhone(this)"
+    />
+    <div class="status-msg" id="phoneMsg"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       2. onchange — Show Event Fee from Dropdown
+  ══════════════════════════════════════════ -->
+  <div class="card">
+    <h2>2. onchange — Display Event Fee</h2>
+    <label for="eventDrop">Select Event</label>
+    <!--
+      onchange fires every time the selected option changes.
+      showFee() reads data-fee from the selected option and displays it.
+    -->
+    <select id="eventDrop" onchange="showFee(this)">
+      <option value="">-- Choose an event --</option>
+      <option value="fun_run"       data-fee="₹150">Annual Fun Run</option>
+      <option value="farmers_market" data-fee="Free">Farmers Market</option>
+      <option value="art_park"      data-fee="₹200">Art in the Park</option>
+      <option value="summer_concert" data-fee="₹350">Summer Concert</option>
+      <option value="science_fair"  data-fee="₹100">Kids Science Fair</option>
+      <option value="heritage_walk" data-fee="Free">Heritage Walk</option>
+    </select>
+    <div id="feeBox">Select an event above to see its registration fee.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       3. onclick — Submit Button Confirmation
+  ══════════════════════════════════════════ -->
+  <div class="card">
+    <h2>3. onclick — Submit Confirmation</h2>
+    <!--
+      onclick fires when the button is clicked.
+      showConfirm() displays a confirmation alert and message.
+    -->
+    <button class="btn-submit" onclick="showConfirm()">
+      Submit Registration
+    </button>
+    <div class="status-msg" id="confirmMsg"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       4. ondblclick — Enlarge Event Image
+  ══════════════════════════════════════════ -->
+  <div class="card">
+    <h2>4. ondblclick — Enlarge / Restore Image</h2>
+    <p style="font-size:0.88rem; color:#666; margin-bottom:0.75rem;">
+      Double-click the image to enlarge it. Double-click again to restore.
+    </p>
+    <!--
+      ondblclick fires on a double-click.
+      toggleEnlarge() adds/removes the .enlarged CSS class.
+    -->
+    <img
+      src="https://picsum.photos/seed/community/320/200"
+      alt="Community event photo"
+      class="event-photo"
+      ondblclick="toggleEnlarge(this)"
+    />
+    <div class="status-msg" id="imgMsg" style="margin-top:0.75rem;"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       5. onkeyup — Character Counter in Textarea
+  ══════════════════════════════════════════ -->
+  <div class="card">
+    <h2>5. onkeyup — Feedback Character Counter</h2>
+    <label for="feedbackBox">Your Feedback</label>
+    <!--
+      onkeyup fires after every key is released.
+      countChars() counts characters and updates the counter.
+    -->
+    <textarea
+      id="feedbackBox"
+      placeholder="Type your feedback here… (max 300 characters)"
+      onkeyup="countChars(this)"
+    ></textarea>
+    <div class="char-count" id="charCount">0 / 300 characters</div>
+    <div class="status-msg" id="keyMsg"></div>
+  </div>
+
+  <script>
+
+    /* ─────────────────────────────────────────
+       1. onblur — Validate 10-digit phone number
+    ───────────────────────────────────────── */
+    function validatePhone(input) {
+      var val = input.value.trim();
+      var msg = document.getElementById('phoneMsg');
+
+      // Remove all non-digit characters for checking
+      var digitsOnly = val.replace(/\D/g, '');
+
+      if (val === '') {
+        // Field left empty — no message
+        input.classList.remove('valid-phone', 'error-phone');
+        msg.textContent = '';
+        return;
+      }
+
+      if (digitsOnly.length === 10) {
+        input.classList.remove('error-phone');
+        input.classList.add('valid-phone');
+        msg.innerHTML = '<span class="green">✅ Valid phone number!</span>';
+      } else {
+        input.classList.remove('valid-phone');
+        input.classList.add('error-phone');
+        msg.innerHTML =
+          '<span class="red">❌ Invalid! Phone number must be exactly 10 digits. ' +
+          'You entered ' + digitsOnly.length + ' digit(s).</span>';
+      }
+    }
+
+    /* ─────────────────────────────────────────
+       2. onchange — Show selected event fee
+    ───────────────────────────────────────── */
+    function showFee(selectEl) {
+      var feeBox  = document.getElementById('feeBox');
+      var chosen  = selectEl.options[selectEl.selectedIndex];
+
+      if (selectEl.value === '') {
+        feeBox.textContent = 'Select an event above to see its registration fee.';
+        feeBox.style.borderColor = '#3498db';
+        return;
+      }
+
+      var fee = chosen.getAttribute('data-fee');
+      feeBox.innerHTML =
+        '💰 Registration fee for <strong>' + chosen.text + '</strong>: ' +
+        '<span style="font-size:1.1rem; font-weight:bold; color:#1a5276;">' + fee + '</span>';
+      feeBox.style.borderColor = fee === 'Free' ? '#27ae60' : '#e67e22';
+    }
+
+    /* ─────────────────────────────────────────
+       3. onclick — Show confirmation message
+    ───────────────────────────────────────── */
+    function showConfirm() {
+      var msg = document.getElementById('confirmMsg');
+      msg.innerHTML =
+        '<span class="green">✅ Registration submitted successfully! ' +
+        'You will receive a confirmation email shortly.</span>';
+    }
+
+    /* ─────────────────────────────────────────
+       4. ondblclick — Enlarge / restore image
+    ───────────────────────────────────────── */
+    function toggleEnlarge(img) {
+      var msgEl = document.getElementById('imgMsg');
+
+      if (img.classList.contains('enlarged')) {
+        img.classList.remove('enlarged');
+        msgEl.innerHTML = '<span class="blue">↩️ Image restored to original size.</span>';
+      } else {
+        img.classList.add('enlarged');
+        msgEl.innerHTML = '<span class="orange">🔍 Image enlarged! Double-click again to restore.</span>';
+      }
+    }
+
+    /* ─────────────────────────────────────────
+       5. onkeyup — Count characters in textarea
+    ───────────────────────────────────────── */
+    function countChars(textarea) {
+      var len      = textarea.value.length;
+      var counter  = document.getElementById('charCount');
+      var keyMsg   = document.getElementById('keyMsg');
+
+      // Enforce 300-char limit
+      if (len > 300) {
+        textarea.value = textarea.value.substring(0, 300);
+        len = 300;
+      }
+
+      // Update counter with color coding
+      counter.textContent = len + ' / 300 characters';
+      counter.className   = 'char-count';
+
+      if (len === 300) {
+        counter.classList.add('limit');
+        keyMsg.innerHTML = '<span class="red">⚠️ Maximum 300 characters reached!</span>';
+      } else if (len > 250) {
+        counter.classList.add('warning');
+        keyMsg.innerHTML =
+          '<span class="orange">Almost at the limit — ' + (300 - len) + ' characters remaining.</span>';
+      } else {
+        keyMsg.innerHTML =
+          '<span class="blue">⌨️ Typed: ' + len + ' characters | ' + (300 - len) + ' remaining.</span>';
+      }
+    }
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise 5 - Event Registration Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 2rem;
+      color: #333;
+    }
+
+    h1 { color: #2c3e50; margin-bottom: 0.4rem; }
+    p.subtitle { color: #666; margin-bottom: 2rem; font-size: 0.95rem; }
+
+    /* Form container */
+    form {
+      background: white;
+      max-width: 580px;
+      padding: 2rem 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
+
+    /* Each field group */
+    .field-group {
+      margin-bottom: 1.3rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: bold;
+      font-size: 0.875rem;
+      color: #444;
+      margin-bottom: 0.4rem;
+    }
+
+    .field-group input[type="text"],
+    .field-group input[type="email"],
+    .field-group input[type="date"],
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: Arial, sans-serif;
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+      background: white;
+    }
+
+    .field-group textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover { background: #2980b9; }
+
+    .btn-reset {
+      background: white;
+      color: #666;
+      border: 1.5px solid #ccc;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover { background: #f0f0f0; }
+
+    /* output tag — confirmation message */
+    output#confirmMsg {
+      display: block;
+      margin-top: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      min-height: 1rem;
+      /* default hidden state */
+      background: transparent;
+    }
+
+    output#confirmMsg.show-success {
+      background: #eafaf1;
+      border: 1.5px solid #27ae60;
+      color: #1e8449;
+    }
+
+    output#confirmMsg.show-error {
+      background: #fef9e7;
+      border: 1.5px solid #e67e22;
+      color: #d35400;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 Event Registration Form</h1>
+  <p class="subtitle">Fill in all required fields (*) to register for a community event.</p>
+
+  <form id="regForm" onsubmit="submitForm(event)">
+
+    <!-- Name: type="text", placeholder, required, autofocus -->
+    <div class="field-group">
+      <label for="name">Full Name *</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        placeholder="Enter your full name"
+        required
+        autofocus
+      />
+    </div>
+
+    <!-- Email: type="email", placeholder, required -->
+    <div class="field-group">
+      <label for="email">Email Address *</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="yourname@example.com"
+        required
+      />
+    </div>
+
+    <!-- Date: type="date", required -->
+    <div class="field-group">
+      <label for="eventDate">Preferred Event Date *</label>
+      <input
+        type="date"
+        id="eventDate"
+        name="eventDate"
+        required
+      />
+    </div>
+
+    <!-- Event Type: select dropdown, required -->
+    <div class="field-group">
+      <label for="eventType">Event Type *</label>
+      <select id="eventType" name="eventType" required>
+        <option value="">-- Select an event --</option>
+        <option value="fun_run">Annual Fun Run</option>
+        <option value="farmers_market">Farmers Market</option>
+        <option value="art_park">Art in the Park</option>
+        <option value="summer_concert">Summer Concert</option>
+        <option value="science_fair">Kids Science Fair</option>
+        <option value="heritage_walk">Heritage Walk</option>
+      </select>
+    </div>
+
+    <!-- Message: textarea, placeholder -->
+    <div class="field-group">
+      <label for="message">Additional Message / Special Requirements</label>
+      <textarea
+        id="message"
+        name="message"
+        placeholder="Any special requirements, dietary needs, accessibility requests, or questions…"
+      ></textarea>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button type="submit" class="btn-submit">✅ Register Now</button>
+      <button type="reset"  class="btn-reset" onclick="clearOutput()">🔄 Reset Form</button>
+    </div>
+
+    <!--
+      output tag: displays confirmation message after form submission.
+      'for' attribute links it to the relevant input IDs.
+    -->
+    <output id="confirmMsg" for="name email eventType"></output>
+
+  </form>
+
+  <script>
+    function submitForm(event) {
+      event.preventDefault(); // prevent page reload
+
+      // Read values
+      var name      = document.getElementById('name').value.trim();
+      var email     = document.getElementById('email').value.trim();
+      var date      = document.getElementById('eventDate').value;
+      var eventSel  = document.getElementById('eventType');
+      var eventText = eventSel.options[eventSel.selectedIndex].text;
+      var output    = document.getElementById('confirmMsg');
+
+      // Validation check
+      if (!name || !email || !date || eventSel.value === '') {
+        output.textContent = '⚠️ Please fill in all required fields before submitting.';
+        output.className   = 'show-error';
+        return;
+      }
+
+      // Display confirmation using <output> tag
+      output.textContent =
+        '✅ Thank you, ' + name + '! ' +
+        'You have successfully registered for "' + eventText + '" on ' + date + '. ' +
+        'A confirmation email will be sent to ' + email + '.';
+      output.className = 'show-success';
+    }
+
+    function clearOutput() {
+      var output = document.getElementById('confirmMsg');
+      output.textContent = '';
+      output.className   = '';
+    }
+  </script>
+
+</body>
+</html>
